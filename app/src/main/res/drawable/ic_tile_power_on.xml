@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Fondo pantalla: negro (apagada) -->
+    <path
+        android:fillColor="#212121"
+        android:pathData="M2,2 h20 v20 h-20 z"/>
+    <!-- Botón de energía: rojo -->
+    <path
+        android:fillColor="#F44336"
+        android:pathData="M12,12 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0"/>
+    <!-- Línea vertical del símbolo de energía: roja -->
+    <path
+        android:fillColor="#F44336"
+        android:pathData="M12,9 v4"/>
+</vector>

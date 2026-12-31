@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Apaga pantalla</string>
+    <string name="button_grant_permission">Conceder permiso de Shizuku</string>
+    <string name="button_turn_off">Apagar pantalla</string>
+    <string name="button_auto_mode">Activar modo automático</string>
+    <string name="tile_label">Apagar pantalla</string>
+    <string name="msg_shizuku_not_running">Shizuku no está en ejecución</string>
+    <string name="msg_grant_permission">Abre la aplicación y concede el permiso</string>
+    <string name="msg_auto_mode">Modo automático activado</string>
+</resources>

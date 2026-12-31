@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="Apaga pantalla" android:icon="@android:drawable/ic_lock_power_off" android:theme="@style/Theme.ApagaPantalla">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <service android:name=".OffTile" android:exported="true" android:label="Apagar pantalla"
+        android:icon="@android:drawable/ic_lock_power_off"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+    </service>
+    <provider android:name="rikka.shizuku.ShizukuProvider"
+        android:authorities="${applicationId}.shizuku" android:exported="true"
+        android:multiprocess="false"
+        android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
+  </application>
+</manifest>
