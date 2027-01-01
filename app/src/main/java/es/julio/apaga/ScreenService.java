@@ -7,13 +7,8 @@ import java.io.InputStreamReader;
 /** Se ejecuta dentro de Shizuku, con permisos de shell. */
 public class ScreenService extends IScreen.Stub {
     private volatile Thread cicloThread;
-    private volatile Thread watchThread;
-    private volatile boolean vigilando;
 
-    @Override public synchronized void destroy() {
-        stopAuto();
-        System.exit(0);
-    }
+    @Override public void destroy() { System.exit(0); }
 
     @Override public synchronized void off() {
         // Si ya hay un ciclo de apagado en curso no se relanza.
@@ -22,50 +17,6 @@ public class ScreenService extends IScreen.Stub {
         if (cicloThread != null && cicloThread.isAlive()) return;
         cicloThread = new Thread(this::ciclo, "apagado");
         cicloThread.start();
-    }
-
-    @Override public synchronized void auto() {
-        if (watchThread != null && watchThread.isAlive()) return;
-        vigilando = true;
-        watchThread = new Thread(this::vigilar, "vigilancia");
-        watchThread.start();
-    }
-
-    @Override public synchronized void stopAuto() {
-        vigilando = false;
-        if (watchThread != null) {
-            watchThread.interrupt();
-            watchThread = null;
-        }
-    }
-
-    private void vigilar() {
-        boolean antes = false;
-        while (vigilando) {
-            try {
-                boolean ahora = transmitiendo();
-                if (ahora && !antes && vigilando) {
-                    Thread.sleep(3000);
-                    if (vigilando) off();
-                }
-                antes = ahora;
-                Thread.sleep(3000);
-            } catch (InterruptedException ie) {
-                return; // stopAuto() interrumpió el hilo
-            } catch (Exception ex) {
-                android.util.Log.e("ApagaPantalla", "Vigilancia", ex);
-                try { Thread.sleep(10000); } catch (InterruptedException ie) { return; }
-            }
-        }
-    }
-
-    // Duplicado por Cast (MediaProjection) o por Miracast (segunda pantalla)
-    private static boolean transmitiendo() throws Exception {
-        if (java.util.regex.Pattern.compile("Media Projection:\\s*\\(")
-                .matcher(shell("dumpsys media_projection")).find()) return true;
-        Class<?> g = Class.forName("android.hardware.display.DisplayManagerGlobal");
-        Object dm = g.getMethod("getInstance").invoke(null);
-        return ((int[]) g.getMethod("getDisplayIds").invoke(dm)).length > 1;
     }
 
     private void ciclo() {
