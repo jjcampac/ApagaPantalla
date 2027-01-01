@@ -64,8 +64,10 @@ public class ScreenService extends IScreen.Stub {
     // Cuenta cuántas sesiones de medios están en estado PLAYING
     private static int reproduciendo() throws Exception {
         String s = shell("dumpsys media_session");
+        // Formato real: "state=PLAYING(3)" (nombre+número). Se acepta también
+        // el formato antiguo "state=3(playing)" por compatibilidad.
         java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("state=PlaybackState\\s*\\{state=3\\(").matcher(s);
+                .compile("state=(?:PLAYING\\(3\\)|3\\(playing\\))").matcher(s);
         int n = 0;
         while (m.find()) n++;
 
