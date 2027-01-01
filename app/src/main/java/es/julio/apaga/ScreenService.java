@@ -117,13 +117,16 @@ public class ScreenService extends IScreen.Stub {
         } catch (Exception ex) {
             android.util.Log.e("ApagaPantalla", "Fallo", ex);
         } finally {
-            try { energia(2); } catch (Exception ex) { android.util.Log.e("ApagaPantalla", "Fallo", ex); }
+            // Restaurar los ajustes ANTES de encender la pantalla, para que el
+            // sistema aplique el estado correcto (auto-rotación y orientación)
+            // al volver a encender.
             try {
                 if (espera != null && espera.matches("\\d+"))
                     shell("settings put system screen_off_timeout " + espera);
             } catch (Exception ignored) { }
-            restaurar("user_rotation", giro);
             restaurar("accelerometer_rotation", giroAuto);
+            restaurar("user_rotation", giro);
+            try { energia(2); } catch (Exception ex) { android.util.Log.e("ApagaPantalla", "Fallo", ex); }
         }
     }
 

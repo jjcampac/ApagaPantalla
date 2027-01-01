@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 // versionCode se incrementa manualmente; versionName se deriva automáticamente
 // como "<base>.<versionCode>". No cambiar la base (el "0" intermedio) hasta indicación.
-def appVersionCode = 11
+def appVersionCode = 12
 def appVersionNameBase = '1.0'
 
 android {
@@ -15,7 +15,7 @@ android {
         versionCode appVersionCode
         versionName "${appVersionNameBase}.${appVersionCode}"
     }
-    buildFeatures { aidl true }
+    buildFeatures { aidl true; buildConfig true }
 }
 dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
