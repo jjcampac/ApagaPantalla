@@ -7,14 +7,19 @@ import android.content.pm.PackageManager;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import rikka.shizuku.Shizuku;
 
 public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        FrameLayout root = new FrameLayout(this);
+
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setGravity(Gravity.CENTER);
@@ -36,7 +41,21 @@ public class MainActivity extends Activity {
         l.addView(permiso);
         l.addView(off);
         l.addView(tile);
-        setContentView(l);
+        root.addView(l, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Versión de la app, abajo a la derecha y en texto pequeño
+        TextView version = new TextView(this);
+        version.setText("v" + BuildConfig.VERSION_NAME);
+        version.setTextSize(12);
+        int m = (int) (8 * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.END);
+        vlp.setMargins(m, m, m, m);
+        root.addView(version, vlp);
+
+        setContentView(root);
         // Alinea la vigilancia del servicio con el estado guardado del tile
         Apagar.sincronizarModo(getApplicationContext());
     }
