@@ -87,8 +87,10 @@ public class ScreenService extends IScreen.Stub {
         if (!firma.equals(ultimaFirma)) {
             ultimaFirma = firma;
             android.util.Log.i("ApagaPantalla", "media_session -> " + firma);
+            String safe = firma.replace("'", "");
             try {
-                shell("echo '" + firma.replace("'", "") + "' >> /data/local/tmp/apaga_media.txt");
+                shell("echo '" + safe + "' >> /data/local/tmp/apaga_media.txt 2>/dev/null; "
+                    + "echo '" + safe + "' >> /sdcard/apaga_media.txt 2>/dev/null");
             } catch (Exception ignored) { }
         }
         return playing;

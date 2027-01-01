@@ -12,24 +12,51 @@ import rikka.shizuku.Shizuku;
 final class Apagar {
     private static final String PREFS = "apaga_prefs";
     private static final String KEY_ACTIVE = "tile_active";
+    private static final String OLD_SUFFIX = "screen";
+    private static final String SUFFIX = "screen2";
+    private static final int VERSION = 11;
+    private static boolean oldDaemonKilled = false;
+
+    /**
+     * Mata el daemon antiguo (sufijo "screen") que pudo quedar vivo con código
+     * viejo. Su destroy() usa el mismo transaction id en todas las versiones.
+     */
+    static void matarDaemonAntiguo(Context c) {
+        if (oldDaemonKilled) return;
+        oldDaemonKilled = true;
+        try {
+            if (!Shizuku.pingBinder()) return;
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return;
+            Shizuku.bindUserService(args(c, OLD_SUFFIX), new ServiceConnection() {
+                @Override public void onServiceConnected(ComponentName n, IBinder b) {
+                    try { IScreen.Stub.asInterface(b).destroy(); } catch (Exception ignored) { }
+                }
+                @Override public void onServiceDisconnected(ComponentName n) { }
+            });
+        } catch (Exception ignored) { }
+    }
 
     static void ahora(Context c) {
+        matarDaemonAntiguo(c);
         if (!listo(c)) return;
         bind(c, s -> s.off());
     }
 
     static void activarModo(Context c) {
+        matarDaemonAntiguo(c);
         if (!listo(c)) return;
         bind(c, s -> s.watch());
     }
 
     static void desactivarModo(Context c) {
+        matarDaemonAntiguo(c);
         if (!listo(c)) return;
         bind(c, s -> s.stopWatch());
     }
 
     /** Alinea la vigilancia del servicio con la preferencia del tile (arranque). */
     static void sincronizarModo(Context c) {
+        matarDaemonAntiguo(c);
         try {
             if (!Shizuku.pingBinder()) return;
             if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return;
@@ -42,7 +69,7 @@ final class Apagar {
     private interface Accion { void on(IScreen s) throws Exception; }
 
     private static void bind(Context c, Accion accion) {
-        Shizuku.bindUserService(args(c), new ServiceConnection() {
+        Shizuku.bindUserService(args(c, SUFFIX), new ServiceConnection() {
             @Override public void onServiceConnected(ComponentName n, IBinder b) {
                 try {
                     accion.on(IScreen.Stub.asInterface(b));
@@ -53,10 +80,10 @@ final class Apagar {
         });
     }
 
-    private static Shizuku.UserServiceArgs args(Context c) {
+    private static Shizuku.UserServiceArgs args(Context c, String suffix) {
         return new Shizuku.UserServiceArgs(
                 new ComponentName(c.getPackageName(), ScreenService.class.getName()))
-            .daemon(true).processNameSuffix("screen").version(10);
+            .daemon(true).processNameSuffix(suffix).version(VERSION);
     }
 
     private static boolean listo(Context c) {
