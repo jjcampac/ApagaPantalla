@@ -21,6 +21,13 @@ public class ScreenService extends IScreen.Stub {
 
     private volatile Thread watchThread;
     private volatile boolean vigilando;
+    private volatile int delaySec = 3;
+
+    @Override public void setDelay(int seconds) {
+        if (seconds < 1) seconds = 1;
+        if (seconds > 10) seconds = 10;
+        delaySec = seconds;
+    }
 
     @Override public synchronized void watch() {
         if (watchThread != null && watchThread.isAlive()) return;
@@ -44,7 +51,7 @@ public class ScreenService extends IScreen.Stub {
                 boolean ahora = reproduciendo();
                 // Dispara al pasar de "no reproduciendo" a "reproduciendo".
                 if (ahora && !antes && vigilando) {
-                    Thread.sleep(3000);
+                    Thread.sleep(delaySec * 1000L);
                     // Re-confirmar que sigue en reproducción antes de apagar
                     // (evita apagar por estados transitorios en pausa/carga)
                     if (vigilando && reproduciendo()) off();

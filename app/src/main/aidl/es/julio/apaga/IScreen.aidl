@@ -4,4 +4,5 @@ interface IScreen {
     void off() = 1;
     void watch() = 2;
     void stopWatch() = 3;
+    void setDelay(int seconds) = 4;
 }

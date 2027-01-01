@@ -12,6 +12,7 @@ import rikka.shizuku.Shizuku;
 final class Apagar {
     private static final String PREFS = "apaga_prefs";
     private static final String KEY_ACTIVE = "tile_active";
+    private static final String KEY_DELAY = "delay_sec";
     private static final String KEY_DAEMON_SUFFIX = "daemon_suffix";
     // El sufijo depende del versionCode: cada versión usa un proceso/daemon nuevo,
     // garantizando que se ejecuta el código actual.
@@ -57,6 +58,29 @@ final class Apagar {
         bind(c, s -> s.off());
     }
 
+    /** Espera (en segundos) desde el inicio de la reproducción hasta el apagado. */
+    static int getDelaySec(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DELAY, 3);
+    }
+
+    static void setDelaySec(Context c, int seconds) {
+        if (seconds < 1) seconds = 1;
+        if (seconds > 10) seconds = 10;
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_DELAY, seconds).apply();
+        aplicarDelay(c);
+    }
+
+    /** Envía al servicio el tiempo de espera guardado. */
+    private static void aplicarDelay(Context c) {
+        matarDaemonsAntiguos(c);
+        try {
+            if (!Shizuku.pingBinder()) return;
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return;
+            bind(c, s -> s.setDelay(getDelaySec(c)));
+        } catch (Exception ignored) { }
+    }
+
     /**
      * Alinea la vigilancia del servicio con la preferencia del tile.
      * La preferencia se lee en el momento de aplicar (dentro del callback) para
@@ -69,8 +93,9 @@ final class Apagar {
             if (!Shizuku.pingBinder()) return;
             if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return;
             bind(c, s -> {
-                boolean on = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                        .getBoolean(KEY_ACTIVE, false);
+                SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                boolean on = prefs.getBoolean(KEY_ACTIVE, false);
+                s.setDelay(getDelaySec(c));
                 if (on) s.watch(); else s.stopWatch();
             });
         } catch (Exception ignored) { }

@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import rikka.shizuku.Shizuku;
@@ -41,6 +42,31 @@ public class MainActivity extends Activity {
         l.addView(permiso);
         l.addView(off);
         l.addView(tile);
+
+        // Slider del tiempo de espera (1..10 s) desde el inicio de la reproducción
+        final int delayActual = Apagar.getDelaySec(this);
+        TextView delayLabel = new TextView(this);
+        delayLabel.setText("Espera antes de apagar: " + delayActual + " s");
+        delayLabel.setGravity(Gravity.CENTER_HORIZONTAL);
+        SeekBar delayBar = new SeekBar(this);
+        delayBar.setMax(9);            // progress 0..9  ->  1..10 s
+        delayBar.setProgress(delayActual - 1);
+        delayBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                delayLabel.setText("Espera antes de apagar: " + (progress + 1) + " s");
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) {
+                Apagar.setDelaySec(getApplicationContext(), s.getProgress() + 1);
+            }
+        });
+        l.addView(delayLabel);
+        int hm = (int) (24 * getResources().getDisplayMetrics().density);
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        barLp.setMargins(hm, 0, hm, 0);
+        l.addView(delayBar, barLp);
+
         root.addView(l, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
