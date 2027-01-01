@@ -44,7 +44,7 @@ La app se compone de los siguientes componentes:
 
 - El apagado del panel se realiza con `SurfaceControl.setDisplayPowerMode` (la misma técnica que usa `scrcpy` en Android 14+).
 - El estado del tile se persiste en `SharedPreferences` (`apaga_prefs` / `tile_active`).
-- La detección de reproducción se realiza con `dumpsys media_session` (busca una sesión de medios con estado **PLAYING**). Se dispara en el cambio de "no reproduciendo" a "reproduciendo", por lo que al pausar y reanudar se vuelve a apagar.
+- La detección de reproducción se realiza con `dumpsys media_session`: se cuentan las sesiones de medios en estado **PLAYING** y se dispara cuando ese número **aumenta** (nueva reproducción o reanudación tras pausa), por lo que al pausar y volver a darle a *play* se apaga de nuevo aunque haya otras sesiones de fondo.
 - Al encender la pantalla (pulsando volumen o encendido) se restauran el tiempo de apagado, la orientación y el **auto-rotación** (`accelerometer_rotation`) al valor que tenían antes.
 
 ## Compilación

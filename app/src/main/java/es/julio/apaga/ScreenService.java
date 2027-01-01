@@ -38,11 +38,13 @@ public class ScreenService extends IScreen.Stub {
     }
 
     private void vigilar() {
-        boolean antes = false;
+        int antes = 0;
         while (vigilando) {
             try {
-                boolean ahora = reproduciendo();
-                if (ahora && !antes && vigilando) {
+                int ahora = reproduciendo();
+                // Se dispara cuando aparece una nueva reproducción (aumenta el número
+                // de sesiones en PLAYING): inicio de cast, o pausa -> play.
+                if (ahora > antes && vigilando) {
                     Thread.sleep(3000);
                     if (vigilando) off();
                 }
@@ -57,11 +59,14 @@ public class ScreenService extends IScreen.Stub {
         }
     }
 
-    // Detecta si hay una reproducción en curso (MediaSession en estado PLAYING)
-    private static boolean reproduciendo() throws Exception {
+    // Cuenta cuántas sesiones de medios están en estado PLAYING
+    private static int reproduciendo() throws Exception {
         String s = shell("dumpsys media_session");
-        return java.util.regex.Pattern.compile("state=PlaybackState\\s*\\{state=3\\(")
-                .matcher(s).find();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("state=PlaybackState\\s*\\{state=3\\(").matcher(s);
+        int n = 0;
+        while (m.find()) n++;
+        return n;
     }
 
     private void ciclo() {
