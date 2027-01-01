@@ -3,3 +3,19 @@
 /app/build/
 /app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/
 /build/
+
+# APK firmados generados desde Android Studio
+/app/release/
+
+# Keystore de firma (NUNCA subir al repo)
+/keystore/
+*.jks
+*.keystore
+
+# Volcados de diagnóstico en tiempo de ejecución
+/apaga_media.txt
+/play.txt
+/pause.txt
+
+# Configuración local
+local.properties
