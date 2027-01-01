@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
             if (active) {
                 prefs.edit().putBoolean(KEY_AUTO_MODE, false).apply();
                 auto.setText("Activar modo automático");
+                Apagar.detenerAuto(getApplicationContext());
                 aviso("Modo automático desactivado");
             } else {
                 Apagar.ejecutar(getApplicationContext(), true);

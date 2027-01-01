@@ -23,7 +23,7 @@ public class ScreenService extends IScreen.Stub {
         vigilando = true;
         new Thread(() -> {
             boolean antes = false;
-            while (true) {
+            while (vigilando) {
                 try {
                     boolean ahora = transmitiendo();
                     if (ahora && !antes) {
@@ -37,7 +37,12 @@ public class ScreenService extends IScreen.Stub {
                     try { Thread.sleep(10000); } catch (InterruptedException ignored) { return; }
                 }
             }
+            vigilando = false;
         }).start();
+    }
+
+    @Override public synchronized void stopAuto() {
+        vigilando = false;
     }
 
     // Duplicado por Cast (MediaProjection) o por Miracast (segunda pantalla)
