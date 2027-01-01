@@ -3,6 +3,8 @@ package es.julio.apaga;
 import android.app.Activity;
 import android.app.StatusBarManager;
 import android.content.ComponentName;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -19,13 +21,31 @@ public class MainActivity extends Activity {
         l.setGravity(Gravity.CENTER);
         Button permiso = new Button(this);
         permiso.setText("Conceder permiso de Shizuku");
-        permiso.setOnClickListener(v -> { if (Shizuku.pingBinder()) Shizuku.requestPermission(1); });
+        permiso.setOnClickListener(v -> {
+            if (!Shizuku.pingBinder()) { aviso("Shizuku no está en ejecución"); return; }
+            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                aviso("Ya tienes el permiso de Shizuku concedido"); return;
+            }
+            Shizuku.requestPermission(1);
+        });
         Button off = new Button(this);
         off.setText("Apagar pantalla");
         off.setOnClickListener(v -> Apagar.ahora(getApplicationContext()));
         Button auto = new Button(this);
-        auto.setText("Activar modo automático");
-        auto.setOnClickListener(v -> Apagar.ejecutar(getApplicationContext(), true));
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        auto.setText(prefs.getBoolean(KEY_AUTO_MODE, false) ? "Desactivar modo automático" : "Activar modo automático");
+        auto.setOnClickListener(v -> {
+            boolean active = prefs.getBoolean(KEY_AUTO_MODE, false);
+            if (active) {
+                prefs.edit().putBoolean(KEY_AUTO_MODE, false).apply();
+                auto.setText("Activar modo automático");
+                aviso("Modo automático desactivado");
+            } else {
+                Apagar.ejecutar(getApplicationContext(), true);
+                prefs.edit().putBoolean(KEY_AUTO_MODE, true).apply();
+                auto.setText("Desactivar modo automático");
+            }
+        });
         Button tile = new Button(this);
         tile.setText("Añadir a ajustes rápidos");
         tile.setOnClickListener(v -> pedirTile());
@@ -35,6 +55,11 @@ public class MainActivity extends Activity {
         l.addView(tile);
         setContentView(l);
     }
+
+    private static final String PREFS = "apaga_prefs";
+    private static final String KEY_AUTO_MODE = "auto_mode";
+
+    private void aviso(String t) { Toast.makeText(getApplicationContext(), t, Toast.LENGTH_LONG).show(); }
 
     private void pedirTile() {
         // API 33+: pide al sistema que muestre un diálogo para añadir el tile
