@@ -1,4 +1,10 @@
 plugins { id 'com.android.application' }
+
+// versionCode se incrementa manualmente; versionName se deriva automáticamente
+// como "<base>.<versionCode>". No cambiar la base (el "0" intermedio) hasta indicación.
+def appVersionCode = 11
+def appVersionNameBase = '1.0'
+
 android {
     namespace 'es.julio.apaga'
     compileSdk 35
@@ -6,8 +12,8 @@ android {
         applicationId 'es.julio.apaga'
         minSdk 34
         targetSdk 35
-        versionCode 1
-        versionName '1.0.0'
+        versionCode appVersionCode
+        versionName "${appVersionNameBase}.${appVersionCode}"
     }
     buildFeatures { aidl true }
 }
