@@ -49,10 +49,12 @@ public class MainActivity extends Activity {
         version.setText("v" + BuildConfig.VERSION_NAME);
         version.setTextSize(12);
         int m = (int) (8 * getResources().getDisplayMetrics().density);
+        int mEnd = (int) (28 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.END);
-        vlp.setMargins(m, m, m, m);
+        // Más margen a la derecha y abajo para esquivar la curva de la pantalla
+        vlp.setMargins(m, m, mEnd, mEnd);
         root.addView(version, vlp);
 
         setContentView(root);

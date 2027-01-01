@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 // versionCode se incrementa manualmente; versionName se deriva automáticamente
 // como "<base>.<versionCode>". No cambiar la base (el "0" intermedio) hasta indicación.
-def appVersionCode = 14
+def appVersionCode = 15
 def appVersionNameBase = '1.0'
 
 android {
