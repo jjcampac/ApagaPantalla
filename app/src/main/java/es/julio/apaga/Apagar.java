@@ -57,27 +57,22 @@ final class Apagar {
         bind(c, s -> s.off());
     }
 
-    static void activarModo(Context c) {
-        matarDaemonsAntiguos(c);
-        if (!listo(c)) return;
-        bind(c, s -> s.watch());
-    }
-
-    static void desactivarModo(Context c) {
-        matarDaemonsAntiguos(c);
-        if (!listo(c)) return;
-        bind(c, s -> s.stopWatch());
-    }
-
-    /** Alinea la vigilancia del servicio con la preferencia del tile (arranque). */
+    /**
+     * Alinea la vigilancia del servicio con la preferencia del tile.
+     * La preferencia se lee en el momento de aplicar (dentro del callback) para
+     * evitar condiciones de carrera: si se lanzan watch() y stopWatch() casi a
+     * la vez, ambas aplicaciones acaban usando el estado actual real.
+     */
     static void sincronizarModo(Context c) {
         matarDaemonsAntiguos(c);
         try {
             if (!Shizuku.pingBinder()) return;
             if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return;
-            boolean on = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .getBoolean(KEY_ACTIVE, false);
-            bind(c, s -> { if (on) s.watch(); else s.stopWatch(); });
+            bind(c, s -> {
+                boolean on = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        .getBoolean(KEY_ACTIVE, false);
+                if (on) s.watch(); else s.stopWatch();
+            });
         } catch (Exception ignored) { }
     }
 

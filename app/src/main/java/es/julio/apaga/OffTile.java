@@ -14,15 +14,24 @@ public class OffTile extends TileService {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         boolean active = prefs.getBoolean(KEY_ACTIVE, false);
 
-        if (active) {
-            // Desactivar el modo: dejar de vigilar (no se apagará nada)
-            actualizarTile(false);
-            Apagar.desactivarModo(getApplicationContext());
-        } else {
-            // Activar el modo: vigilar el inicio de reproducción
-            actualizarTile(true);
-            Apagar.activarModo(getApplicationContext());
-        }
+        // Alternar estado y sincronizar la vigilancia con la preferencia
+        actualizarTile(!active);
+        Apagar.sincronizarModo(getApplicationContext());
+    }
+
+    @Override
+    public void onTileAdded() {
+        super.onTileAdded();
+        // Estado inicial al añadir el tile: desactivado
+        actualizarTile(false);
+    }
+
+    @Override
+    public void onTileRemoved() {
+        super.onTileRemoved();
+        // Al quitar el tile del panel se detiene la vigilancia
+        actualizarTile(false);
+        Apagar.sincronizarModo(getApplicationContext());
     }
 
     private void actualizarTile(boolean active) {
