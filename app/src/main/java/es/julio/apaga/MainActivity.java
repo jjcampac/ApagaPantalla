@@ -35,6 +35,10 @@ public class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         auto.setText(prefs.getBoolean(KEY_AUTO_MODE, false) ? "Desactivar modo automático" : "Activar modo automático");
         auto.setOnClickListener(v -> {
+            if (!Shizuku.pingBinder()) { aviso("Shizuku no está en ejecución"); return; }
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                aviso("Abre la aplicación y concede el permiso"); return;
+            }
             boolean active = prefs.getBoolean(KEY_AUTO_MODE, false);
             if (active) {
                 prefs.edit().putBoolean(KEY_AUTO_MODE, false).apply();
@@ -42,9 +46,9 @@ public class MainActivity extends Activity {
                 Apagar.detenerAuto(getApplicationContext());
                 aviso("Modo automático desactivado");
             } else {
-                Apagar.ejecutar(getApplicationContext(), true);
                 prefs.edit().putBoolean(KEY_AUTO_MODE, true).apply();
                 auto.setText("Desactivar modo automático");
+                Apagar.ejecutar(getApplicationContext(), true);
             }
         });
         Button tile = new Button(this);
@@ -55,6 +59,8 @@ public class MainActivity extends Activity {
         l.addView(off);
         l.addView(tile);
         setContentView(l);
+        // Alinea el servicio con la preferencia guardada (por si el daemon se reinició)
+        Apagar.sincronizarAuto(getApplicationContext());
     }
 
     private static final String PREFS = "apaga_prefs";

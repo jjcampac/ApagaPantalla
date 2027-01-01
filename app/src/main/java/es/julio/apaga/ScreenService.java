@@ -6,43 +6,57 @@ import java.io.InputStreamReader;
 
 /** Se ejecuta dentro de Shizuku, con permisos de shell. */
 public class ScreenService extends IScreen.Stub {
-    private volatile boolean apagada;
+    private volatile Thread cicloThread;
+    private volatile Thread watchThread;
+    private volatile boolean vigilando;
 
-    @Override public void destroy() { System.exit(0); }
-
-    @Override public synchronized void off() {
-        if (apagada) return;
-        apagada = true;
-        new Thread(this::ciclo).start();
+    @Override public synchronized void destroy() {
+        stopAuto();
+        System.exit(0);
     }
 
-    private boolean vigilando;
+    @Override public synchronized void off() {
+        // Si ya hay un ciclo de apagado en curso no se relanza.
+        // Se comprueba el hilo (en vez de una bandera) para que el estado
+        // nunca quede "atascado" tras una recuperación.
+        if (cicloThread != null && cicloThread.isAlive()) return;
+        cicloThread = new Thread(this::ciclo, "apagado");
+        cicloThread.start();
+    }
 
     @Override public synchronized void auto() {
-        if (vigilando) return;
+        if (watchThread != null && watchThread.isAlive()) return;
         vigilando = true;
-        new Thread(() -> {
-            boolean antes = false;
-            while (vigilando) {
-                try {
-                    boolean ahora = transmitiendo();
-                    if (ahora && !antes) {
-                        Thread.sleep(3000);
-                        off();
-                    }
-                    antes = ahora;
-                    Thread.sleep(3000);
-                } catch (Exception ex) {
-                    android.util.Log.e("ApagaPantalla", "Vigilancia", ex);
-                    try { Thread.sleep(10000); } catch (InterruptedException ignored) { return; }
-                }
-            }
-            vigilando = false;
-        }).start();
+        watchThread = new Thread(this::vigilar, "vigilancia");
+        watchThread.start();
     }
 
     @Override public synchronized void stopAuto() {
         vigilando = false;
+        if (watchThread != null) {
+            watchThread.interrupt();
+            watchThread = null;
+        }
+    }
+
+    private void vigilar() {
+        boolean antes = false;
+        while (vigilando) {
+            try {
+                boolean ahora = transmitiendo();
+                if (ahora && !antes && vigilando) {
+                    Thread.sleep(3000);
+                    if (vigilando) off();
+                }
+                antes = ahora;
+                Thread.sleep(3000);
+            } catch (InterruptedException ie) {
+                return; // stopAuto() interrumpió el hilo
+            } catch (Exception ex) {
+                android.util.Log.e("ApagaPantalla", "Vigilancia", ex);
+                try { Thread.sleep(10000); } catch (InterruptedException ie) { return; }
+            }
+        }
     }
 
     // Duplicado por Cast (MediaProjection) o por Miracast (segunda pantalla)
@@ -82,7 +96,6 @@ public class ScreenService extends IScreen.Stub {
             } catch (Exception ignored) { }
             restaurar("user_rotation", giro);
             restaurar("accelerometer_rotation", giroAuto);
-            apagada = false;
         }
     }
 
