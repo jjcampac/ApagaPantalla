@@ -1,5 +1,6 @@
 package es.julio.apaga;
 
+import android.annotation.SuppressLint;
 import android.os.IBinder;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -156,7 +157,11 @@ public class ScreenService extends IScreen.Stub {
 
     private static Class<?> control;
 
-    // Misma técnica que scrcpy en Android 14 o superior
+    // Misma técnica que scrcpy en Android 14 o superior.
+    // Este código se ejecuta dentro del proceso de Shizuku con uid shell (2000),
+    // que está exento de las restricciones de non-SDK interfaces; lint lo marca
+    // como BlockedPrivateApi por el targetSdk 35 y se suprime a propósito.
+    @SuppressLint("BlockedPrivateApi")
     private static synchronized Class<?> displayControl() throws Exception {
         if (control != null) return control;
         ClassLoader cl = (ClassLoader) Class.forName("com.android.internal.os.ClassLoaderFactory")
