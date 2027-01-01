@@ -56,7 +56,7 @@ final class Apagar {
     private static Shizuku.UserServiceArgs args(Context c) {
         return new Shizuku.UserServiceArgs(
                 new ComponentName(c.getPackageName(), ScreenService.class.getName()))
-            .daemon(true).processNameSuffix("screen").version(7);
+            .daemon(true).processNameSuffix("screen").version(8);
     }
 
     private static boolean listo(Context c) {

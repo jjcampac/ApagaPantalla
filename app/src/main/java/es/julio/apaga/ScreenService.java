@@ -59,6 +59,8 @@ public class ScreenService extends IScreen.Stub {
         }
     }
 
+    private static String ultimaFirma = "";
+
     // Cuenta cuántas sesiones de medios están en estado PLAYING
     private static int reproduciendo() throws Exception {
         String s = shell("dumpsys media_session");
@@ -66,6 +68,21 @@ public class ScreenService extends IScreen.Stub {
                 .compile("state=PlaybackState\\s*\\{state=3\\(").matcher(s);
         int n = 0;
         while (m.find()) n++;
+
+        // Diagnóstico: registra en logcat los estados de las sesiones cuando cambian
+        StringBuilder f = new StringBuilder("playing=").append(n);
+        java.util.regex.Matcher st = java.util.regex.Pattern
+                .compile("state=PlaybackState\\s*\\{[^}]*\\}").matcher(s);
+        while (st.find()) {
+            String t = st.group();
+            int c = t.indexOf(',');
+            f.append(" | ").append(c > 0 ? t.substring(0, c) : t);
+        }
+        String firma = f.toString();
+        if (!firma.equals(ultimaFirma)) {
+            ultimaFirma = firma;
+            android.util.Log.i("ApagaPantalla", "media_session -> " + firma);
+        }
         return n;
     }
 
