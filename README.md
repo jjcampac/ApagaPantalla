@@ -91,6 +91,7 @@ El APK generado se encuentra en `app/build/outputs/apk/debug/app-debug.apk`.
 - Android SDK con **API 35** instalada.
 - JDK 17 o superior (probado con JDK 21).
 - Android Gradle Plugin 9.5.3 / Gradle 9.6.0.
+- `local.properties` con `sdk.dir=<ruta del SDK>` (Android Studio lo crea al sincronizar; si compilas solo con `./gradlew`, créalo a mano o define `ANDROID_HOME`).
 
 ## Dependencias
 
