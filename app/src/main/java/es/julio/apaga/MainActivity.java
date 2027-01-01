@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
         l.addView(off);
         l.addView(tile);
         setContentView(l);
+        // Alinea la vigilancia del servicio con el estado guardado del tile
+        Apagar.sincronizarModo(getApplicationContext());
     }
 
     private void aviso(String t) { Toast.makeText(getApplicationContext(), t, Toast.LENGTH_LONG).show(); }

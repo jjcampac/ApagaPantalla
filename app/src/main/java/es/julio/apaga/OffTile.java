@@ -12,29 +12,29 @@ public class OffTile extends TileService {
     @Override
     public void onClick() {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        boolean currentlyActive = prefs.getBoolean(KEY_ACTIVE, false);
+        boolean active = prefs.getBoolean(KEY_ACTIVE, false);
 
-        if (currentlyActive) {
-            // Desactivar: restaurar estado normal
-            apagarTile(false);
+        if (active) {
+            // Desactivar el modo: dejar de vigilar (no se apagará nada)
+            actualizarTile(false);
+            Apagar.desactivarModo(getApplicationContext());
         } else {
-            // Activar: apagar pantalla
-            Apagar.ahora(getApplicationContext());
-            apagarTile(true);
+            // Activar el modo: vigilar el inicio de reproducción
+            actualizarTile(true);
+            Apagar.activarModo(getApplicationContext());
         }
     }
 
-    private void apagarTile(boolean active) {
+    private void actualizarTile(boolean active) {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         prefs.edit().putBoolean(KEY_ACTIVE, active).apply();
 
-        // Actualizar estado visual del tile
         Tile tile = getQsTile();
         if (tile != null) {
             tile.setState(active ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             tile.setIcon(Icon.createWithResource(getApplicationContext(),
                     active ? R.drawable.ic_tile_power_on : R.drawable.ic_tile_power_off));
-            tile.setLabel(active ? "Pantalla: APAGADA" : "Apagar pantalla");
+            tile.setLabel(active ? "Auto apagado: ON" : "Auto apagado: OFF");
             tile.updateTile();
         }
     }
@@ -42,7 +42,7 @@ public class OffTile extends TileService {
     @Override
     public void onStartListening() {
         super.onStartListening();
-        // Sincronizar estado del tile cuando se abre el panel
+        // Sincronizar el estado visual del tile cuando se abre el panel
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         boolean active = prefs.getBoolean(KEY_ACTIVE, false);
         Tile tile = getQsTile();
@@ -50,8 +50,10 @@ public class OffTile extends TileService {
             tile.setState(active ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             tile.setIcon(Icon.createWithResource(getApplicationContext(),
                     active ? R.drawable.ic_tile_power_on : R.drawable.ic_tile_power_off));
-            tile.setLabel(active ? "Pantalla: APAGADA" : "Apagar pantalla");
+            tile.setLabel(active ? "Auto apagado: ON" : "Auto apagado: OFF");
             tile.updateTile();
         }
+        // Asegura que el servicio esté vigilando si el tile está ON (p. ej. tras reinicio del daemon)
+        Apagar.sincronizarModo(getApplicationContext());
     }
 }

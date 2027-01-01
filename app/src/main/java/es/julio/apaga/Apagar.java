@@ -15,14 +15,37 @@ final class Apagar {
 
     static void ahora(Context c) {
         if (!listo(c)) return;
+        bind(c, s -> s.off());
+    }
+
+    static void activarModo(Context c) {
+        if (!listo(c)) return;
+        bind(c, s -> s.watch());
+    }
+
+    static void desactivarModo(Context c) {
+        if (!listo(c)) return;
+        bind(c, s -> s.stopWatch());
+    }
+
+    /** Alinea la vigilancia del servicio con la preferencia del tile (arranque). */
+    static void sincronizarModo(Context c) {
+        try {
+            if (!Shizuku.pingBinder()) return;
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return;
+            boolean on = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(KEY_ACTIVE, false);
+            bind(c, s -> { if (on) s.watch(); else s.stopWatch(); });
+        } catch (Exception ignored) { }
+    }
+
+    private interface Accion { void on(IScreen s) throws Exception; }
+
+    private static void bind(Context c, Accion accion) {
         Shizuku.bindUserService(args(c), new ServiceConnection() {
             @Override public void onServiceConnected(ComponentName n, IBinder b) {
                 try {
-                    IScreen s = IScreen.Stub.asInterface(b);
-                    s.off();
-                    // Marcar tile como activo
-                    SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                    prefs.edit().putBoolean(KEY_ACTIVE, true).apply();
+                    accion.on(IScreen.Stub.asInterface(b));
                 }
                 catch (Exception e) { aviso(c, e.toString()); }
             }
@@ -33,7 +56,7 @@ final class Apagar {
     private static Shizuku.UserServiceArgs args(Context c) {
         return new Shizuku.UserServiceArgs(
                 new ComponentName(c.getPackageName(), ScreenService.class.getName()))
-            .daemon(true).processNameSuffix("screen").version(5);
+            .daemon(true).processNameSuffix("screen").version(6);
     }
 
     private static boolean listo(Context c) {

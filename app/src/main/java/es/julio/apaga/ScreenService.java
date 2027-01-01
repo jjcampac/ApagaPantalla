@@ -19,6 +19,51 @@ public class ScreenService extends IScreen.Stub {
         cicloThread.start();
     }
 
+    private volatile Thread watchThread;
+    private volatile boolean vigilando;
+
+    @Override public synchronized void watch() {
+        if (watchThread != null && watchThread.isAlive()) return;
+        vigilando = true;
+        watchThread = new Thread(this::vigilar, "vigilancia");
+        watchThread.start();
+    }
+
+    @Override public synchronized void stopWatch() {
+        vigilando = false;
+        if (watchThread != null) {
+            watchThread.interrupt();
+            watchThread = null;
+        }
+    }
+
+    private void vigilar() {
+        boolean antes = false;
+        while (vigilando) {
+            try {
+                boolean ahora = reproduciendo();
+                if (ahora && !antes && vigilando) {
+                    Thread.sleep(3000);
+                    if (vigilando) off();
+                }
+                antes = ahora;
+                Thread.sleep(2000);
+            } catch (InterruptedException ie) {
+                return; // stopWatch() interrumpió el hilo
+            } catch (Exception ex) {
+                android.util.Log.e("ApagaPantalla", "Vigilancia", ex);
+                try { Thread.sleep(10000); } catch (InterruptedException ie) { return; }
+            }
+        }
+    }
+
+    // Detecta si hay una reproducción en curso (MediaSession en estado PLAYING)
+    private static boolean reproduciendo() throws Exception {
+        String s = shell("dumpsys media_session");
+        return java.util.regex.Pattern.compile("state=PlaybackState\\s*\\{state=3\\(")
+                .matcher(s).find();
+    }
+
     private void ciclo() {
         String espera = null, giroAuto = null, giro = null;
         try {

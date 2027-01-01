@@ -7,7 +7,7 @@ Aplicación Android que apaga la pantalla del dispositivo bajo demanda. Utiliza 
 ## Características
 
 - **Apagar pantalla manualmente** con un toque desde la app.
-- **Tile de ajustes rápidos (Quick Settings):** añade un botón al panel de ajustes rápidos para apagar la pantalla con un toque, con estado visual (icono/color) según si está activo.
+- **Tile de ajustes rápidos (Quick Settings) con modo ON/OFF:** cuando el tile está **ON**, la app vigila el inicio de una reproducción (sesión de medios en estado *playing*) y, al detectarla, pone la pantalla en horizontal y la apaga. Si se enciende con volumen y se pausa/reanuda la reproducción, vuelve a apagarse. Cuando el tile está **OFF**, la app no hace nada.
 - **Redirección de teclas:** al apagar la pantalla, la enciende de nuevo automáticamente al pulsar los botones de volumen o de encendido.
 - **Restauración del estado:** guarda y restaura los ajustes del sistema que modifica (tiempo de apagado de pantalla, rotación automática y orientación) tras cada uso.
 
@@ -24,7 +24,7 @@ Aplicación Android que apaga la pantalla del dispositivo bajo demanda. Utiliza 
 3. Desde la pantalla principal puedes:
    - **"Apagar pantalla"**: apaga el panel inmediatamente.
    - **"Añadir a ajustes rápidos"**: muestra el diálogo del sistema para añadir el tile al panel de ajustes rápidos.
-4. Una vez añadido el tile, desliza desde el borde superior y pulsa **"Apagar pantalla"** para activarlo/desactivarlo.
+4. Una vez añadido el tile, desliza desde el borde superior y actívalo (**ON**) o desactívalo (**OFF**). Con el tile en **ON**, al iniciar/reanudar una reproducción se apagará y volteará la pantalla; al encenderla con volumen se restaura el ajuste de auto-rotación que tuviera antes.
 
 ## Cómo funciona
 
@@ -44,6 +44,8 @@ La app se compone de los siguientes componentes:
 
 - El apagado del panel se realiza con `SurfaceControl.setDisplayPowerMode` (la misma técnica que usa `scrcpy` en Android 14+).
 - El estado del tile se persiste en `SharedPreferences` (`apaga_prefs` / `tile_active`).
+- La detección de reproducción se realiza con `dumpsys media_session` (busca una sesión de medios con estado **PLAYING**). Se dispara en el cambio de "no reproduciendo" a "reproduciendo", por lo que al pausar y reanudar se vuelve a apagar.
+- Al encender la pantalla (pulsando volumen o encendido) se restauran el tiempo de apagado, la orientación y el **auto-rotación** (`accelerometer_rotation`) al valor que tenían antes.
 
 ## Compilación
 
