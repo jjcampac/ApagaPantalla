@@ -38,15 +38,16 @@ public class ScreenService extends IScreen.Stub {
     }
 
     private void vigilar() {
-        int antes = 0;
+        boolean antes = false;
         while (vigilando) {
             try {
-                int ahora = reproduciendo();
-                // Se dispara cuando aparece una nueva reproducción (aumenta el número
-                // de sesiones en PLAYING): inicio de cast, o pausa -> play.
-                if (ahora > antes && vigilando) {
+                boolean ahora = reproduciendo();
+                // Dispara al pasar de "no reproduciendo" a "reproduciendo".
+                if (ahora && !antes && vigilando) {
                     Thread.sleep(3000);
-                    if (vigilando) off();
+                    // Re-confirmar que sigue en reproducción antes de apagar
+                    // (evita apagar por estados transitorios en pausa/carga)
+                    if (vigilando && reproduciendo()) off();
                 }
                 antes = ahora;
                 Thread.sleep(2000);
@@ -61,18 +62,20 @@ public class ScreenService extends IScreen.Stub {
 
     private static String ultimaFirma = "";
 
-    // Cuenta cuántas sesiones de medios están en estado PLAYING
-    private static int reproduciendo() throws Exception {
+    // true si alguna sesión de medios está en estado PLAYING
+    private static boolean reproduciendo() throws Exception {
         String s = shell("dumpsys media_session");
         // Formato real: "state=PLAYING(3)" (nombre+número). Se acepta también
         // el formato antiguo "state=3(playing)" por compatibilidad.
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("state=(?:PLAYING\\(3\\)|3\\(playing\\))").matcher(s);
-        int n = 0;
-        while (m.find()) n++;
+        boolean playing = java.util.regex.Pattern
+                .compile("state=(?:PLAYING\\(3\\)|3\\(playing\\))")
+                .matcher(s).find();
 
-        // Diagnóstico: registra en logcat los estados de las sesiones cuando cambian
-        StringBuilder f = new StringBuilder("playing=").append(n);
+        // Diagnóstico: registra los estados de las sesiones cuando cambian
+        StringBuilder f = new StringBuilder("playing=").append(playing);
+        java.util.regex.Matcher mb = java.util.regex.Pattern
+                .compile("Media button session is (\\S+)").matcher(s);
+        if (mb.find()) f.append(" | mbs=").append(mb.group(1));
         java.util.regex.Matcher st = java.util.regex.Pattern
                 .compile("state=PlaybackState\\s*\\{[^}]*\\}").matcher(s);
         while (st.find()) {
@@ -84,8 +87,11 @@ public class ScreenService extends IScreen.Stub {
         if (!firma.equals(ultimaFirma)) {
             ultimaFirma = firma;
             android.util.Log.i("ApagaPantalla", "media_session -> " + firma);
+            try {
+                shell("echo '" + firma.replace("'", "") + "' >> /data/local/tmp/apaga_media.txt");
+            } catch (Exception ignored) { }
         }
-        return n;
+        return playing;
     }
 
     private void ciclo() {
